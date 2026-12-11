@@ -7,6 +7,17 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const AVATARS = ART.HUMAN_IDS;
 
+  // The Friend's Night hub passes the player's name as #name=… (the part after # never reaches a server).
+  // Remember it as this game's saved name, then tidy the address bar.
+  (function nameFromHub() {
+    const m = /(?:^#|&)name=([^&]*)/.exec(location.hash);
+    if (!m) return;
+    let name = '';
+    try { name = decodeURIComponent(m[1]).replace(/\s+/g, ' ').trim().slice(0, 14); } catch (e) { /* bad encoding */ }
+    if (name) { try { localStorage.setItem('vr_name', name); } catch (e) { /* private mode */ } }
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
+
   let savedAv = localStorage.getItem('vr_avatar');
   if (!AVATARS.includes(savedAv)) savedAv = AVATARS[Math.floor(Math.random() * AVATARS.length)];
 

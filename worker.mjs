@@ -15,6 +15,8 @@ const { createHub } = hubModule;
 const MAX_MESSAGE = 16 * 1024;
 const IDLE_CLOSE_MS = 15 * 60 * 1000;
 
+let liveCache = { at: 0, body: null };
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
@@ -24,6 +26,14 @@ export default {
       return new Response(qrcodeSource, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
     }
     if (pathname.startsWith('/music/')) return music(request, env);
+    if (pathname === '/live') {
+      // for the Friend's Night hub's cards (any site may read it); kept 15 s per Worker instance
+      if (!liveCache.body || Date.now() - liveCache.at > 15_000) {
+        const stub = env.GAME.get(env.GAME.idFromName('vault-rush'), { locationHint: 'apac' });
+        liveCache = { at: Date.now(), body: await (await stub.fetch(new Request(new URL('/live', request.url)))).text() };
+      }
+      return new Response(liveCache.body, { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
+    }
     if (pathname === '/ws' || pathname === '/stats') {
       if (pathname === '/ws' && request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
       // One object runs every room. It's created near the first player (asia-pacific hint) and stays there.
@@ -63,6 +73,7 @@ export class Game extends DurableObject {
   }
 
   async fetch(request) {
+    if (new URL(request.url).pathname === '/live') return Response.json(this.hub.live());
     if (new URL(request.url).pathname === '/stats') {
       return Response.json({ ...this.hub.stats(), host: 'cloudflare' }, { headers: { 'Cache-Control': 'no-store' } });
     }

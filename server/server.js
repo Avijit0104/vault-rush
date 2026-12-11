@@ -22,6 +22,8 @@ app.use(express.static(path.join(__dirname, '..', 'public'), {
 }));
 app.get('/vendor/qrcode.js', (_req, res) => res.sendFile(path.join(__dirname, '..', 'node_modules', 'qrcode-generator', 'dist', 'qrcode.js')));
 app.get('/healthz', (_req, res) => res.json({ ok: true, rooms: hub.roomCount() }));
+// how many rooms and people are playing right now (read by the Friend's Night hub, from any site)
+app.get('/live', (_req, res) => res.set({ 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' }).json(hub.live()));
 
 // Server load, so you can see how hard the free instance is working: CPU % of one core over the last minute + memory.
 let cpuMark = { t: Date.now(), u: process.cpuUsage() }, cpuPercent = 0;

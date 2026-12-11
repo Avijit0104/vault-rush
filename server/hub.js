@@ -154,6 +154,16 @@ function createHub({ idleCloseMs = 0 } = {}) {
     },
 
     roomCount: () => rooms.size,
+
+    // For the Friend's Night hub's cards: rooms with someone connected, and how many people (bots don't count).
+    live() {
+      let roomsLive = 0, players = 0;
+      for (const r of rooms.values()) {
+        const online = r.humans().filter((p) => p.connected).length + r.spectators.filter((s) => s.connected).length;
+        if (online) { roomsLive++; players += online; }
+      }
+      return { rooms: roomsLive, players };
+    },
     CONFIG,
   };
 }
