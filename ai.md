@@ -55,3 +55,5 @@ Multiplayer sessions lagged/froze and showed "reconnecting" on real phones. Fixe
 ## Sensible next steps
 
 Continue watching real-phone performance; keep the arena layout and credit footer; keep Node and Cloudflare in sync. Don't push unless the owner says to in-session.
+
+- **Friend's Night hub hooks (2026-12-12):** `/live` returns `{"rooms":n,"players":m}` (people connected; bots excluded) with `Access-Control-Allow-Origin: *`, cached 15 s per Worker instance; the hub shows "🔥 N people playing now". On load the client reads `#name=…` (set by the hub, never sent to a server) into its saved-name key, then removes it from the address bar. Keep both in Node and Cloudflare entry points.
