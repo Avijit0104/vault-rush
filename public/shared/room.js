@@ -31,6 +31,7 @@
       this.spectators = [];
       this.hostId = null;
       this.settings = { rounds: CONFIG.AVAILABLE_ROUNDS[0], actionTime: CONFIG.ACTION_TIME_SECONDS };
+      this.open = false; // host's "Let anyone join": list this waiting room on the Friends Night hub (off by default)
       this.phase = 'LOBBY';
       this.round = 0;
       this.boxes = [];
@@ -157,6 +158,11 @@
       if (byId !== this.hostId || this.phase !== 'LOBBY' || !s) return;
       if (CONFIG.AVAILABLE_ROUNDS.includes(+s.rounds)) this.settings.rounds = +s.rounds;
       if (CONFIG.ACTION_TIME_OPTIONS.includes(+s.actionTime)) this.settings.actionTime = +s.actionTime;
+      this.broadcast();
+    }
+    cmdSetOpen(byId, on) {
+      if (byId !== this.hostId || this.phase !== 'LOBBY') return;
+      this.open = on === true;
       this.broadcast();
     }
     cmdEmote(id, emoji) {
@@ -448,6 +454,7 @@
         event: ev ? { key: this.event, ...ev } : null,
         leaderId: this.phase === 'LOBBY' ? null : this.leaderId,
         settings: this.settings,
+        open: this.open,
         boxes: this.phase === 'LOBBY' ? [] : this.boxes.map((b) => (blackout ? { id: b.id, tier: 'MYSTERY', value: null } : b)),
         players: this.players.map((p) => ({
           id: p.id, name: p.name, avatar: p.avatar, look: p.look, isBot: p.isBot, connected: p.connected, seat: p.seat,

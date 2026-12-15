@@ -538,6 +538,10 @@
     tc.classList.toggle('locked', !isHost);
     $('#btn-start').style.display = isHost ? '' : 'none';
     $('#lobby-wait').style.display = isHost ? 'none' : '';
+    // "Let anyone join" (lists the room on the Friends Night hub): the host gets the switch, everyone else a badge
+    $('#lobby-open').style.display = isHost ? '' : 'none';
+    $('#lobby-open-cb').checked = !!v.open;
+    $('#lobby-open-badge').style.display = !isHost && v.open ? '' : 'none';
     renderQR(v.code);
   }
 
@@ -557,6 +561,7 @@
   function initLobby() {
     $('#btn-start').onclick = () => { SFX.tap(); S.conn.send('start'); };
     $('#btn-lobby-leave').onclick = () => leave();
+    $('#lobby-open-cb').onchange = (e) => { SFX.tap(); S.conn.send('setOpen', e.target.checked); };
     $('#btn-share').onclick = async () => {
       const code = S.view && S.view.code;
       const url = inviteUrl(code);

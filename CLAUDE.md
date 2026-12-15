@@ -45,7 +45,7 @@ Key design: the server is authoritative. The client only sends `{type: CLAIM|ATT
 
 ### Socket events (client → server)
 Wire format (S10, both ways): `{t: type, d: data}` JSON over the WebSocket; plus `ping` → `pong` keep-alive every 20 s.
-`create {name,avatar}`, `join {code,name,avatar}` (a mid-game join becomes a spectator), `rejoin {code,token}`, `leave`, `settings {rounds, actionTime}`, `addBot`, `removeBot id`, `kick id`, `start`, `action {type,targetId}`, `lockIn`, `playAgain`, `emote '😂'`. Solo only: `pause bool` (tutorial).
+`create {name,avatar}`, `join {code,name,avatar}` (a mid-game join becomes a spectator), `rejoin {code,token}`, `leave`, `settings {rounds, actionTime}`, `setOpen bool` (host's "Let anyone join": lists the waiting room in `/live`'s `open`), `addBot`, `removeBot id`, `kick id`, `start`, `action {type,targetId}`, `lockIn`, `playAgain`, `emote '😂'`. Solo only: `pause bool` (tutorial).
 Server → client: `joined {code,playerId,token,spectator}`, `state <view>` (per-player view; others' choices hidden, only `hasActed`; Blackout hides box values), `emote {playerId, emoji}`, `errorMsg`, `kicked`, `rejoinFailed`.
 
 ## Rule decisions (idea.md was ambiguous or the owner approved changes)
@@ -185,6 +185,7 @@ Server → client: `joined {code,playerId,token,spectator}`, `state <view>` (per
 - The room is kept in memory; a Render restart or a Cloudflare deploy ends running games (acceptable for free tier).
 
 ## Session log
+- **2026-12-15**: "Let anyone join" lobby switch for the host (Friends Night open rooms): `setOpen`, `open` in the state, `/live` → `open` list; `tests/open-rooms.test.js` (no dependencies). SW cache v12. Committed locally only.
 - **2026-11-09 (S10)**: Owner is gathering their games on a free Cloudflare hub ("Friend's Night"); asked to move Vault Rush there after CPDB and RSJM. Replaced Socket.IO with plain WebSockets, added the Cloudflare Worker version; Render keeps working. Committed locally only (hard rule: the owner pushes).
 - **2026-10-31 (S1)**: Built the whole MVP from idea.md. Owner will push to GitHub from another PC/account and deploy on Render; I must not push.
 - **2026-11-08 (S9)**: Owner: bots idle most of the time and don't secure; make them very intelligent. Fixed the idle bug, rewrote the brain (Status → Session 9).

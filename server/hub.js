@@ -35,6 +35,7 @@ function createHub({ idleCloseMs = 0 } = {}) {
       },
     });
     room.lastHumanAt = Date.now();
+    room.createdAt = Date.now();
     rooms.set(code, room);
     stats.roomsCreated++;
     return room;
@@ -82,6 +83,7 @@ function createHub({ idleCloseMs = 0 } = {}) {
       c.room.disconnect(c.id);
       socket.data.roomCode = null;
     },
+    setOpen: (socket, on) => { const c = ctx(socket); if (c) c.room.cmdSetOpen(c.id, on); }, // host only (checked in the room)
     settings: (socket, s = {}) => { const c = ctx(socket); if (c) c.room.cmdSettings(c.id, s); },
     addBot: (socket) => { const c = ctx(socket); if (c) c.room.cmdAddBot(c.id); },
     removeBot: (socket, botId) => { const c = ctx(socket); if (c) c.room.cmdRemoveBot(c.id, botId); },
@@ -156,13 +158,24 @@ function createHub({ idleCloseMs = 0 } = {}) {
     roomCount: () => rooms.size,
 
     // For the Friend's Night hub's cards: rooms with someone connected, and how many people (bots don't count).
+    // `open`: rooms whose host switched on "Let anyone join", still in the lobby, with a free seat and someone
+    // connected (newest first, at most 8). `room` is the code that ?room=CODE joins; `max` is the seat cap
+    // (a joining human takes a bot's seat, so humans < MAX_PLAYERS means there is room).
     live() {
       let roomsLive = 0, players = 0;
+      const open = [];
       for (const r of rooms.values()) {
         const online = r.humans().filter((p) => p.connected).length + r.spectators.filter((s) => s.connected).length;
         if (online) { roomsLive++; players += online; }
+        const humans = r.humans();
+        if (r.open && r.phase === 'LOBBY' && humans.length < CONFIG.MAX_PLAYERS && humans.some((p) => p.connected)) {
+          const host = r.get(r.hostId);
+          const name = String((host && host.name) || '').replace(/[<>&"'`\u0000-\u001f\u007f]/g, '').trim().slice(0, 16).trim();
+          open.push({ room: r.code, host: name || 'Host', players: humans.length, max: CONFIG.MAX_PLAYERS, at: r.createdAt || 0 });
+        }
       }
-      return { rooms: roomsLive, players };
+      open.sort((a, b) => b.at - a.at);
+      return { rooms: roomsLive, players, open: open.slice(0, 8).map(({ at, ...o }) => o) };
     },
     CONFIG,
   };
