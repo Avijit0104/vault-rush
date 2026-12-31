@@ -7,7 +7,7 @@
 })(this, function (CONFIG, ENGINE) {
   'use strict';
 
-  const BOT_NAMES = ['Rocky', 'Tokyo', 'Nairobi', 'Denver', 'Rio', 'Berlin', 'Helsinki', 'Lisbon', 'Oslo', 'Bogota', 'Marseille', 'Palermo'];
+  const BOT_NAMES = ['Munu', 'Suvo', 'Priyanka', 'Titun', 'Vombol', 'Kanu', 'Lullu', 'Bisu', 'Guddu', 'Koli'];
   const BOT_AVATARS = ['r0', 'r1', 'r2', 'r3', 'r4', 'r5'];
   const freshStats = () => ({
     rounds: 0, secures: 0, attacks: 0, claims: 0, lastAction: null, lastTarget: null,
